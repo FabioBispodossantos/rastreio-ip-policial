@@ -7,3 +7,5 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+CREDENCIAIS_TESTE.txt
+LINK_DE_TESTE.txt
