@@ -1,0 +1,10 @@
+Django>=5.0,<7.0
+reportlab>=4.0
+geoip2>=4.7
+python-dotenv>=1.0
+tzdata>=2024.1
+django-otp>=1.3
+qrcode>=7.4
+# Produção (Linux): descomente
+# psycopg[binary]>=3.1
+# gunicorn>=22.0
