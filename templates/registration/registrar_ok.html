@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/login.css" %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+<p><b>Solicitação registrada.</b></p>
+<p>Sua conta foi criada e está <b>aguardando aprovação</b> de um administrador, que vai
+ativá-la e definir seu perfil. Você poderá entrar assim que for liberada.</p>
+<div class="password-reset-link" style="margin-top:15px; text-align:center;">
+  <a href="{% url 'admin:index' %}">Voltar ao login</a>
+</div>
+</div>
+{% endblock %}

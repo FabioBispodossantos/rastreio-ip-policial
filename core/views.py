@@ -196,3 +196,39 @@ def relatorio_pdf(request, pk):
         f'attachment; filename="relatorio_{caso.numero_procedimento.replace("/", "-")}_link{link.pk}.pdf"')
     resposta["X-Hash-SHA256"] = hash_pdf
     return resposta
+
+
+# ---------------------------------------------------------------------------
+# Autocadastro (solicitação de conta — nasce inativa, aguardando aprovação)
+# ---------------------------------------------------------------------------
+def registrar_conta(request):
+    from django.core.mail import mail_admins
+    from django.shortcuts import render
+
+    from .forms import RegistroForm
+
+    if not settings.PERMITIR_AUTOCADASTRO:
+        raise Http404()
+
+    if request.method == "POST":
+        form = RegistroForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            from .auditoria import registrar as auditar
+            auditar("solicitou_conta", usuario=user, request=request,
+                    detalhes={"email": user.email, "nome": user.first_name,
+                              "matricula": form.cleaned_data.get("matricula", "")})
+            try:
+                mail_admins(
+                    "Nova solicitação de conta — Sistema de Captura de IP",
+                    f"Usuário '{user.username}' ({user.first_name}, {user.email}, "
+                    f"matrícula {form.cleaned_data.get('matricula','')}) solicitou acesso.\n\n"
+                    f"A conta está INATIVA. Para liberar: painel > Usuários > marque "
+                    f"'Ativo' e 'Membro da equipe' e adicione ao grupo (Agente/Chefe/Auditor).",
+                    fail_silently=True)
+            except Exception:
+                pass
+            return render(request, "registration/registrar_ok.html")
+    else:
+        form = RegistroForm()
+    return render(request, "registration/registrar.html", {"form": form})

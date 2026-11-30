@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Captura de IP{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">Sistema de Captura de IP — Uso Policial Restrito</a></div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

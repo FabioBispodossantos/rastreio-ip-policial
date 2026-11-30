@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/login.css" %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+<p style="margin-bottom:15px;">Preencha para <b>solicitar</b> uma conta. O acesso só é liberado
+após um administrador aprovar e atribuir seu perfil.</p>
+
+{% if form.non_field_errors %}
+  {% for error in form.non_field_errors %}<p class="errornote">{{ error }}</p>{% endfor %}
+{% endif %}
+
+<form method="post">{% csrf_token %}
+  {% for field in form %}
+  <div class="form-row">
+    {{ field.errors }}
+    {{ field.label_tag }} {{ field }}
+    {% if field.help_text %}<div class="help">{{ field.help_text|safe }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  <div class="submit-row">
+    <input type="submit" value="Solicitar conta">
+  </div>
+</form>
+
+<div class="password-reset-link" style="margin-top:15px; text-align:center;">
+  <a href="{% url 'admin:index' %}">Voltar ao login</a>
+</div>
+</div>
+{% endblock %}

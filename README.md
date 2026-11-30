@@ -117,14 +117,37 @@ Formas de usar:
 > O titular do **bloco** é o provedor, **não** o assinante. A identificação do assinante
 > continua dependendo de **ordem judicial** dirigida a esse provedor (Marco Civil, arts. 10 e 22).
 
-## 6. Ativar 2FA (TOTP)
+## 6. Contas de acesso: autocadastro e recuperação de senha
+
+**Solicitar conta (autocadastro).** Na tela de login há o link **"Solicitar acesso"**. Quem
+preenche o formulário (usuário, nome, e-mail, matrícula e senha) tem a conta criada
+**INATIVA e sem perfil** — ela não dá acesso a nada até ser aprovada. Isso é proposital:
+num sistema policial, cadastro aberto não pode liberar acesso sozinho.
+
+Para **aprovar** uma conta: painel → **Usuários** → abra o usuário → marque **"Ativo"** e
+**"Membro da equipe"**, adicione ao grupo certo (Agente/Chefe/Auditor) e salve. Cada
+solicitação fica registrada na Auditoria (ação `solicitou_conta`).
+
+- Desligar o autocadastro: `PERMITIR_AUTOCADASTRO=False` no `.env`.
+- Exigir e-mail institucional: `DOMINIOS_EMAIL_PERMITIDOS=pcdf.gov.br,seape.df.gov.br`.
+
+**Recuperação de senha.** Link **"Esqueceu sua senha?"** na tela de login. O usuário informa
+o e-mail e recebe um link com token para definir uma nova senha (fluxo padrão do Django).
+Só funciona para contas **ativas** e com e-mail cadastrado.
+
+- Requer e-mail configurado. O padrão `console` **imprime o e-mail no terminal** (ótimo para
+  testar: copie o link que aparece na janela do servidor).
+- Em produção, configure o SMTP do órgão no `.env` (`EMAIL_BACKEND=...smtp...`, `EMAIL_HOST`
+  etc.). Sem SMTP, o link de redefinição não chega ao usuário por e-mail.
+
+## 7. Ativar 2FA (TOTP)
 
 1. No `.env`: `EXIGIR_2FA=True` e rode `python manage.py migrate`.
 2. Antes de ligar, crie para cada usuário um dispositivo em **OTP_TOTP → TOTP devices**
    (o painel mostra o QR Code para o Google Authenticator/Microsoft Authenticator).
 3. A partir daí o login pede o código de 6 dígitos.
 
-## 7. Produção (servidor do órgão)
+## 8. Produção (servidor do órgão)
 
 - Linux + **PostgreSQL** + **Gunicorn** + **Nginx** com HTTPS (veja `deploy/nginx_exemplo.conf`).
 - `.env`: `DEBUG=False`, `ALLOWED_HOSTS`, `URL_BASE_CAPTURA=https://...`,
@@ -136,7 +159,7 @@ Formas de usar:
 **Observação:** no `runserver` local a porta de origem pode aparecer como "não informada".
 Em produção, atrás do Nginx configurado, ela é capturada.
 
-## 8. Fundamentação jurídica (resumo)
+## 9. Fundamentação jurídica (resumo)
 
 | Tema | Norma |
 |---|---|
@@ -160,14 +183,18 @@ rastreio_ip/
 ├── core/
 │   ├── models.py      Caso, Link, Captura, ConsultaProvedor, Auditoria (as 3 últimas encadeadas)
 │   ├── provedor.py    consulta RDAP (registro.br / RIRs) e extração do titular
-│   ├── views.py       endpoint /r/<token> e relatório PDF
+│   ├── views.py       endpoint /r/<token>, relatório PDF e autocadastro
+│   ├── forms.py       formulário de solicitação de conta
 │   ├── admin.py       painel, aprovação, permissões por perfil
 │   ├── utils.py       hash, IP/porta, detecção de robô, GeoIP offline
 │   ├── auditoria.py   registro de auditoria
 │   ├── sinais.py      auditoria de login/logout/falhas
-│   ├── tests.py       20 testes automáticos
+│   ├── context_processors.py  flags para os templates (ex.: autocadastro)
+│   ├── tests.py       28 testes automáticos
 │   └── management/commands/  criar_perfis, verificar_integridade,
-│                              enriquecer_capturas, consultar_ip
+│                              enriquecer_capturas, consultar_ip,
+│                              criar_dados_teste, criar_link_teste
+├── templates/         login, cadastro e e-mail de recuperação de senha
 ├── deploy/nginx_exemplo.conf
 ├── geoip/             (coloque aqui os .mmdb)
 ├── requirements.txt

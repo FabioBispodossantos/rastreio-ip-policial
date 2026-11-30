@@ -2,6 +2,7 @@ import io
 import json
 from datetime import timedelta
 from unittest import mock
+from django.core import mail
 
 from django.contrib.auth.models import Permission, User
 from django.core.exceptions import PermissionDenied
@@ -247,3 +248,61 @@ class RdapTeste(BaseTeste):
         c = enriquecer(Captura.objects.get())
         self.assertFalse(c.sucesso)
         self.assertEqual(self.mock_rede.call_count, 0)
+
+
+class ContaESenhaTeste(BaseTeste):
+    def test_login_mostra_links(self):
+        html = self.client.get("/painel/login/").content.decode()
+        self.assertIn("/painel/senha/", html)
+        self.assertIn("Esqueceu", html)
+        self.assertIn("/painel/registrar/", html)
+        self.assertIn("Solicitar acesso", html)
+
+    def test_cadastro_cria_conta_inativa(self):
+        r = self.client.post("/painel/registrar/", {
+            "username": "novato", "first_name": "Joao Teste",
+            "email": "joao@pcdf.gov.br", "matricula": "12345",
+            "password1": "SenhaForte2026!", "password2": "SenhaForte2026!"})
+        self.assertEqual(r.status_code, 200)
+        u = User.objects.get(username="novato")
+        self.assertFalse(u.is_active)       # nasce inativo
+        self.assertFalse(u.is_staff)        # e sem acesso ao painel
+        self.assertEqual(u.groups.count(), 0)
+        self.assertTrue(Auditoria.objects.filter(acao="solicitou_conta").exists())
+
+    def test_inativo_nao_loga(self):
+        User.objects.create_user("novato", password="SenhaForte2026!", is_active=False)
+        self.assertFalse(self.client.login(username="novato", password="SenhaForte2026!"))
+
+    def test_email_duplicado_rejeitado(self):
+        User.objects.create_user("ja", email="dup@pcdf.gov.br", password="x")
+        r = self.client.post("/painel/registrar/", {
+            "username": "outro", "first_name": "X", "email": "dup@pcdf.gov.br",
+            "matricula": "1", "password1": "SenhaForte2026!", "password2": "SenhaForte2026!"})
+        self.assertFalse(User.objects.filter(username="outro").exists())
+        self.assertContains(r, "Já existe uma conta")
+
+    @override_settings(DOMINIOS_EMAIL_PERMITIDOS=["pcdf.gov.br"])
+    def test_dominio_restrito(self):
+        r = self.client.post("/painel/registrar/", {
+            "username": "forasteiro", "first_name": "X", "email": "x@gmail.com",
+            "matricula": "1", "password1": "SenhaForte2026!", "password2": "SenhaForte2026!"})
+        self.assertFalse(User.objects.filter(username="forasteiro").exists())
+        self.assertContains(r, "institucional")
+
+    @override_settings(PERMITIR_AUTOCADASTRO=False)
+    def test_autocadastro_desligado(self):
+        self.assertEqual(self.client.get("/painel/registrar/").status_code, 404)
+
+    def test_recuperar_senha_envia_email(self):
+        User.objects.create_user("ativo", email="ativo@pcdf.gov.br", password="x")
+        r = self.client.post("/painel/senha/", {"email": "ativo@pcdf.gov.br"})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("senha/confirmar/", mail.outbox[0].body)
+
+    def test_inativo_nao_recebe_reset(self):
+        User.objects.create_user("inativo2", email="in@pcdf.gov.br", password="x",
+                                 is_active=False)
+        self.client.post("/painel/senha/", {"email": "in@pcdf.gov.br"})
+        self.assertEqual(len(mail.outbox), 0)

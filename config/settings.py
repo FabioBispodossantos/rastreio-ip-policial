@@ -42,6 +42,25 @@ PROXIES_CONFIAVEIS = env_lista("PROXIES_CONFIAVEIS", "")
 # Bases MaxMind GeoLite2 (offline). Baixe em maxmind.com (conta gratuita).
 GEOIP_CITY_DB = os.environ.get("GEOIP_CITY_DB", str(BASE_DIR / "geoip" / "GeoLite2-City.mmdb"))
 GEOIP_ASN_DB = os.environ.get("GEOIP_ASN_DB", str(BASE_DIR / "geoip" / "GeoLite2-ASN.mmdb"))
+# Autocadastro: permite solicitar conta (nasce INATIVA, aguardando aprovação)
+PERMITIR_AUTOCADASTRO = env_bool("PERMITIR_AUTOCADASTRO", True)
+# Restringe o e-mail do autocadastro a domínios institucionais (vazio = qualquer)
+DOMINIOS_EMAIL_PERMITIDOS = env_lista("DOMINIOS_EMAIL_PERMITIDOS", "")
+
+# E-mail (necessário para recuperação de senha). Console = imprime no terminal.
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "nao-responder@captura.local")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Destinatários das notificações de nova solicitação de conta (nome:email,...)
+_admins = env_lista("ADMINS_EMAIL", "")
+ADMINS = [("Administrador", e) for e in _admins]
+
 # Consulta do titular do IP via RDAP (registro.br / registros regionais)
 CONSULTA_RDAP_ATIVA = env_bool("CONSULTA_RDAP_ATIVA", True)
 RDAP_NO_RELATORIO = env_bool("RDAP_NO_RELATORIO", True)  # consulta pendentes ao gerar PDF
@@ -82,13 +101,14 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.flags",
             ],
         },
     },
