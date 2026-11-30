@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-11-30T11:48:00Z",
+  "project_root": "rastreio_ip",
+  "languages": [
+    { "name": "Python", "extensions": [".py"], "file_count": 23 },
+    { "name": "HTML (Django Templates)", "extensions": [".html"], "file_count": 6 },
+    { "name": "Batch/Config", "extensions": [".bat", ".txt", ".conf", ".env"], "file_count": 7 }
+  ],
+  "primary_language": "Python",
+  "frameworks": [
+    { "name": "Django", "version": ">=5.0,<7.0", "source": "requirements.txt" },
+    { "name": "ReportLab", "version": ">=4.0", "source": "requirements.txt" },
+    { "name": "geoip2 (MaxMind GeoLite2)", "version": ">=4.7", "source": "requirements.txt" },
+    { "name": "django-otp (2FA TOTP)", "version": ">=1.3", "source": "requirements.txt" }
+  ],
+  "package_manager": "pip",
+  "entry_points": [
+    { "path": "manage.py", "type": "cli_entry" },
+    { "path": "config/wsgi.py", "type": "server_entry" },
+    { "path": "config/urls.py", "type": "url_router" },
+    { "path": "core/views.py", "type": "http_handlers" }
+  ],
+  "config_files": [
+    "config/settings.py", ".env.exemplo", "requirements.txt", "deploy/nginx_exemplo.conf"
+  ],
+  "ci_cd": [],
+  "docker": {},
+  "database_hints": [
+    { "path": "core/models.py", "type": "django_orm_models" },
+    { "path": "core/migrations/0001_initial.py", "type": "migration" },
+    { "path": "core/migrations/0002_consultaprovedor.py", "type": "migration" }
+  ],
+  "test_framework": "Django TestCase (unittest)",
+  "test_file_count": 1,
+  "test_count": 28,
+  "modules": [
+    "captura",
+    "links",
+    "casos",
+    "provedor-rdap",
+    "integridade-auditoria",
+    "contas-acesso",
+    "relatorio"
+  ],
+  "total_files": 36,
+  "external_integrations": [
+    { "name": "registro.br / RDAP (RIRs)", "type": "http_rdap", "evidence": "core/provedor.py" },
+    { "name": "MaxMind GeoLite2", "type": "local_db_offline", "evidence": "core/utils.py:92" },
+    { "name": "SMTP (recuperação de senha)", "type": "email", "evidence": "config/settings.py" }
+  ],
+  "database_present": true,
+  "organization_suggestion": {
+    "granularity": "module",
+    "rationale": "App Django único (core) com domínios bem separados por responsabilidade (captura, links, casos, provedor, integridade/auditoria, contas, relatório); organização por módulo de domínio é a mais fiel.",
+    "signals": [
+      { "type": "domain_responsibilities_in_single_app", "evidence": ["core/models.py", "core/views.py", "core/provedor.py", "core/admin.py"] },
+      { "type": "centralized_routing", "evidence": ["config/urls.py"] }
+    ],
+    "features": []
+  }
+}

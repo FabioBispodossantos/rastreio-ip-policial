@@ -8,16 +8,37 @@
   "doc_level": "completo",
   "output_folder": "_reversa_sdd",
   "forward_folder": "_reversa_forward",
-  "phase": null,
-  "completed": [],
-  "pending": [
+  "phase": "revisao",
+  "completed": [
     "reconhecimento",
     "escavacao",
     "interpretacao",
     "geracao",
     "revisao"
   ],
-  "checkpoints": {},
+  "pending": [],
+  "checkpoints": {
+    "reconhecimento": {
+      "status": "done",
+      "at": "2026-11-30T11:58:48.266672Z"
+    },
+    "escavacao": {
+      "status": "done",
+      "at": "2026-11-30T11:58:48.266672Z"
+    },
+    "interpretacao": {
+      "status": "done",
+      "at": "2026-11-30T11:58:48.266672Z"
+    },
+    "geracao": {
+      "status": "done",
+      "at": "2026-11-30T11:58:48.266672Z"
+    },
+    "revisao": {
+      "status": "done",
+      "at": "2026-11-30T11:58:48.266672Z"
+    }
+  },
   "engines": [
     "claude-code"
   ],
