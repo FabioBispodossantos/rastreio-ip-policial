@@ -50,14 +50,24 @@ def _porta(valor):
 def extrair_ip_porta(request):
     """
     IP e porta de origem do visitante.
-    Só confia em X-Real-IP / X-Real-Port quando a conexão vem de um proxy
+    Só confia em cabeçalhos encaminhados quando a conexão vem de um proxy
     listado em PROXIES_CONFIAVEIS (evita falsificação por cabeçalho).
+
+    Ordem dos cabeçalhos aceitos (do proxy confiável):
+      1. X-Real-IP / X-Real-Port  — repassados pelo Nginx (produção, inclui a porta)
+      2. CF-Connecting-IP         — túnel Cloudflare (cloudflared)
+      3. X-Forwarded-For (1º hop) — demais proxies/túneis
     """
     meta = request.META
     remoto = _normalizar_ip(meta.get("REMOTE_ADDR", "")) or "0.0.0.0"
     porta = meta.get("REMOTE_PORT")
     if remoto in settings.PROXIES_CONFIAVEIS:
-        remoto = _normalizar_ip(meta.get("HTTP_X_REAL_IP", "")) or remoto
+        encaminhado = (
+            meta.get("HTTP_X_REAL_IP")
+            or meta.get("HTTP_CF_CONNECTING_IP")
+            or (meta.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip() or None)
+        )
+        remoto = _normalizar_ip(encaminhado or "") or remoto
         porta = meta.get("HTTP_X_REAL_PORT", porta)
     return remoto, _porta(porta)
 

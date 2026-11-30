@@ -22,7 +22,8 @@ destino. É o ponto onde a prova é produzida.
 | RF-02 | Não registrar nada para link inválido | Must | Resposta 404, zero capturas |
 | RF-03 | Redirecionar ao `destino` após registrar | Must | HTTP 302 para a URL de destino |
 | RF-04 | Marcar acessos de robô de pré-visualização | Should | `provavel_robo=true` p/ WhatsApp/bots |
-| RF-05 | Capturar porta de origem (atrás de proxy) | Should | `porta_origem` preenchida em produção |
+| RF-05 | Capturar porta de origem (atrás de proxy) | Should | `porta_origem` preenchida em produção (Nginx) |
+| RF-06 | Capturar IP real atrás de proxy/túnel confiável | Must | IP do visitante via X-Real-IP / CF-Connecting-IP / X-Forwarded-For |
 
 ## Requisitos Não Funcionais
 

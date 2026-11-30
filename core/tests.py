@@ -306,3 +306,36 @@ class ContaESenhaTeste(BaseTeste):
                                  is_active=False)
         self.client.post("/painel/senha/", {"email": "in@pcdf.gov.br"})
         self.assertEqual(len(mail.outbox), 0)
+
+
+class IpEncaminhadoTeste(BaseTeste):
+    """Captura do IP real atrás de túnel/proxy confiável (Cloudflare, X-Forwarded-For)."""
+
+    @override_settings(PROXIES_CONFIAVEIS=["127.0.0.1"])
+    def test_cf_connecting_ip(self):
+        self.ativar()
+        self.client.get(f"/r/{self.link.token}", REMOTE_ADDR="127.0.0.1",
+                        HTTP_CF_CONNECTING_IP="177.20.30.40", HTTP_USER_AGENT="Mozilla/5.0")
+        self.assertEqual(Captura.objects.get().ip, "177.20.30.40")
+
+    @override_settings(PROXIES_CONFIAVEIS=["127.0.0.1"])
+    def test_x_forwarded_for_primeiro_hop(self):
+        self.ativar()
+        self.client.get(f"/r/{self.link.token}", REMOTE_ADDR="127.0.0.1",
+                        HTTP_X_FORWARDED_FOR="200.150.10.5, 10.0.0.1",
+                        HTTP_USER_AGENT="Mozilla/5.0")
+        self.assertEqual(Captura.objects.get().ip, "200.150.10.5")
+
+    @override_settings(PROXIES_CONFIAVEIS=["127.0.0.1"])
+    def test_x_real_ip_tem_precedencia(self):
+        self.ativar()
+        self.client.get(f"/r/{self.link.token}", REMOTE_ADDR="127.0.0.1",
+                        HTTP_X_REAL_IP="1.1.1.1", HTTP_CF_CONNECTING_IP="2.2.2.2",
+                        HTTP_USER_AGENT="Mozilla/5.0")
+        self.assertEqual(Captura.objects.get().ip, "1.1.1.1")
+
+    def test_encaminhado_ignorado_sem_proxy(self):
+        self.ativar()
+        self.client.get(f"/r/{self.link.token}", REMOTE_ADDR="200.1.1.1",
+                        HTTP_CF_CONNECTING_IP="8.8.8.8", HTTP_USER_AGENT="Mozilla/5.0")
+        self.assertEqual(Captura.objects.get().ip, "200.1.1.1")

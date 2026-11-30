@@ -16,7 +16,9 @@
 ## Fluxos Alternativos
 - **Link inválido:** 404 genérico, nada gravado.
 - **IP privado/local:** `geo` recebe observação "sem geolocalização pública".
-- **Sem proxy confiável:** usa `REMOTE_ADDR`, ignora `X-Real-IP` forjado.
+- **Sem proxy confiável:** usa `REMOTE_ADDR`, ignora cabeçalhos encaminhados forjados.
+- **Atrás de proxy confiável:** usa o IP encaminhado, na ordem `X-Real-IP` (Nginx) →
+  `CF-Connecting-IP` (túnel Cloudflare) → `X-Forwarded-For` (1º hop). 🟢 (`core/utils.py:50`)
 
 ## Dependências
 - `core/utils.py` (ip/porta, robô, geo, hash).
