@@ -2,6 +2,8 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 title Teste no celular - Tunel publico
+taskkill /F /IM cloudflared.exe >nul 2>&1
+if exist cloudflared_out.txt del cloudflared_out.txt
 
 if not exist ".venv\Scripts\python.exe" (
   echo Ambiente nao encontrado. Rode primeiro o instalar_e_testar.bat
@@ -14,14 +16,19 @@ echo   TESTE NO CELULAR - endereco publico temporario
 echo ============================================================
 echo.
 
-REM 1) Baixar o cloudflared (so na primeira vez)
+REM 1) Baixar o cloudflared (so na primeira vez) — curl e rapido; PowerShell e o reserva
+set "CF_URL=https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
 if not exist "cloudflared.exe" (
-  echo [1/3] Baixando o cloudflared (Cloudflare)...
-  powershell -NoProfile -Command "try { Invoke-WebRequest -Uri 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe' -OutFile 'cloudflared.exe' -UseBasicParsing } catch { Write-Host $_; exit 1 }"
+  echo [1/3] Baixando o cloudflared ^(~70 MB, aguarde^)...
+  curl -L --fail --silent --show-error -o cloudflared.exe "%CF_URL%"
+)
+if not exist "cloudflared.exe" (
+  echo     curl indisponivel, tentando pelo PowerShell...
+  powershell -NoProfile -Command "$ProgressPreference='SilentlyContinue'; try { Invoke-WebRequest -Uri $env:CF_URL -OutFile 'cloudflared.exe' -UseBasicParsing } catch { Write-Host $_; exit 1 }"
 )
 if not exist "cloudflared.exe" (
   echo.
-  echo ERRO ao baixar o cloudflared. Verifique a conexao com a internet.
+  echo ERRO ao baixar o cloudflared. Verifique a conexao com a internet / firewall.
   pause
   exit /b 1
 )
@@ -51,7 +58,7 @@ echo   >>> Para ENCERRAR o teste: feche esta janela.  <<<
 echo   (isso desliga o tunel e fecha a exposicao)
 echo ============================================================
 echo.
-cloudflared.exe tunnel --url http://127.0.0.1:8800 --logfile cloudflared.log
+cloudflared.exe tunnel --url http://127.0.0.1:8800 > cloudflared_out.txt 2>&1
 echo.
 echo Tunel encerrado.
 pause
